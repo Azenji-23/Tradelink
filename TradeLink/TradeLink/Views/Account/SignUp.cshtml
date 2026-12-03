@@ -1,0 +1,91 @@
+﻿@model SignUpViewModel
+@{
+    ViewData["Title"] = "Sign Up";
+    ViewData["MainClass"] = "auth-main--top";
+    Layout = "_AuthLayout";
+}
+
+<section class="auth-card auth-card--signup">
+    <h1 class="auth-title">Sign Up</h1>
+
+    <form asp-action="SignUp" method="post" class="auth-form" novalidate>
+        <div class="auth-fields">
+            <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+            <div class="auth-field">
+                <input asp-for="Identifier" class="auth-input" placeholder="USERNAME / EMAIL"
+                       aria-label="Username or email" autocomplete="username" />
+                <span asp-validation-for="Identifier" class="auth-error"></span>
+            </div>
+
+            <div class="auth-field">
+                <input asp-for="FullName" class="auth-input" placeholder="Name"
+                       aria-label="Name" autocomplete="name" />
+                <span asp-validation-for="FullName" class="auth-error"></span>
+            </div>
+
+            <div class="auth-field">
+                <input asp-for="ContactNumber" type="tel" class="auth-input" placeholder="Number"
+                       aria-label="Number" autocomplete="tel" />
+                <span asp-validation-for="ContactNumber" class="auth-error"></span>
+            </div>
+
+            <div class="auth-field">
+                <input asp-for="Password" class="auth-input" placeholder="Password"
+                       aria-label="Password" autocomplete="new-password" />
+                <span asp-validation-for="Password" class="auth-error"></span>
+            </div>
+
+            <div class="auth-field auth-field--select">
+                <input asp-for="Role" type="hidden" />
+
+                <div class="auth-select" data-select>
+                    <button type="button" class="auth-select__toggle" aria-expanded="false"
+                            aria-controls="user-type-panel" data-select-toggle>
+                        <span>Type of User</span>
+                        <svg class="auth-chevron" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </button>
+
+                    <div class="auth-select__panel" id="user-type-panel" hidden>
+                        <button type="button" class="auth-option" data-role="Tradesman"
+                                aria-expanded="false" aria-controls="trade-list">
+                            <span>Tradesmen</span>
+                            <svg class="auth-chevron" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+                                <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+
+                        <fieldset class="auth-trades" id="trade-list" hidden>
+                            <legend class="visually-hidden">Trades</legend>
+                            @foreach (var trade in Model.Trades)
+                            {
+                                <label class="auth-check">
+                                    <input type="checkbox" name="SelectedTradeIds" value="@trade.Id"
+                                           checked="@Model.SelectedTradeIds.Contains(trade.Id)" />
+                                    <span>@trade.Name</span>
+                                </label>
+                            }
+                        </fieldset>
+
+                        <button type="button" class="auth-option" data-role="Customer" aria-pressed="false">
+                            <span>Customer</span>
+                        </button>
+                    </div>
+                </div>
+
+                <span asp-validation-for="Role" class="auth-error"></span>
+                <span asp-validation-for="SelectedTradeIds" class="auth-error"></span>
+            </div>
+        </div>
+
+        <div class="auth-actions">
+            <button type="submit" class="auth-btn auth-btn--next" id="next-btn" hidden>Next</button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+}

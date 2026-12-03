@@ -1,0 +1,38 @@
+﻿@model OtpViewModel
+@{
+    ViewData["Title"] = "Sign Up";
+    Layout = "_AuthLayout";
+}
+
+<section class="auth-card auth-card--otp">
+    <h1 class="auth-title">Sign Up</h1>
+
+    <form asp-action="Otp" method="post" class="auth-form" novalidate>
+        <div class="auth-fields">
+            <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+            @if (TempData["Notice"] is string notice)
+            {
+                <div class="auth-notice" role="status">@notice</div>
+            }
+
+            @if (TempData["DevOtpHint"] is string hint)
+            {
+                <div class="auth-notice" role="status">@hint</div>
+            }
+
+            <div class="auth-field">
+                <input asp-for="Code" class="auth-input" placeholder="OTP" aria-label="One-time code"
+                       inputmode="numeric" autocomplete="one-time-code" />
+                <span asp-validation-for="Code" class="auth-error"></span>
+            </div>
+
+            <p class="auth-text">
+                Didn’t Get OTP?
+                <button type="submit" class="auth-linkbtn" asp-action="ResendOtp" formnovalidate>Resend OTP</button>
+            </p>
+
+            <button type="submit" class="auth-btn auth-btn--primary">SUBMIT</button>
+        </div>
+    </form>
+</section>

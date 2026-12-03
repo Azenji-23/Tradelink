@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Access Restricted";
+    Layout = "_AuthLayout";
+}
+
+<section class="auth-card auth-card--otp">
+    <h1 class="auth-title">Access Restricted</h1>
+    <div class="auth-fields">
+        <p class="auth-text" style="font-size: 1rem;">
+            This page is only available for a different TradeLink account role.
+        </p>
+        @if (User.IsInRole("Tradesman"))
+        {
+            <a asp-controller="Tradesman" asp-action="Index" class="auth-btn auth-btn--primary">GO TO TRADESMAN HOME</a>
+        }
+        else if (User.IsInRole("Customer"))
+        {
+            <a asp-controller="Customer" asp-action="Index" class="auth-btn auth-btn--primary">GO TO CUSTOMER HOME</a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Login" class="auth-btn auth-btn--primary">LOG IN</a>
+        }
+    </div>
+</section>

@@ -1,0 +1,39 @@
+﻿@model LoginViewModel
+@{
+    ViewData["Title"] = "Log in";
+    Layout = "_AuthLayout";
+}
+
+<section class="auth-card auth-card--login">
+    <h1 class="auth-title">Log in</h1>
+
+    <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" class="auth-form" novalidate>
+        <div class="auth-fields">
+            <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+            @if (TempData["Notice"] is string notice)
+            {
+                <div class="auth-notice" role="status">@notice</div>
+            }
+
+            <div class="auth-field">
+                <input asp-for="Identifier" class="auth-input auth-input--lg" placeholder="USERNAME / EMAIL"
+                       aria-label="Username or email" autocomplete="username" />
+                <span asp-validation-for="Identifier" class="auth-error"></span>
+            </div>
+
+            <div class="auth-field">
+                <input asp-for="Password" class="auth-input auth-input--lg" placeholder="PASSWORD"
+                       aria-label="Password" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="auth-error"></span>
+            </div>
+
+            <button type="submit" class="auth-btn auth-btn--primary">LOG IN</button>
+
+            <p class="auth-text">Haven’t <a asp-action="SignUp">Sign Up</a>?</p>
+            <p class="auth-text"><a asp-action="ForgotPassword">Forgot Password?</a></p>
+
+            <a asp-controller="Home" asp-action="Index" class="auth-btn auth-btn--secondary">CONTINUE AS GUEST</a>
+        </div>
+    </form>
+</section>
