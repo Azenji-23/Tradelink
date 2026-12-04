@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Sign Up";
     Layout = "_AuthLayout";
+    var cooldown = ViewData["OtpCooldownSeconds"] as int? ?? 0;
 }
 
 <section class="auth-card auth-card--otp">
@@ -10,6 +11,11 @@
     <form asp-action="Otp" method="post" class="auth-form" novalidate>
         <div class="auth-fields">
             <div asp-validation-summary="ModelOnly" class="auth-error"></div>
+
+            @if (TempData["Error"] is string err)
+            {
+                <div class="auth-error" role="alert">@err</div>
+            }
 
             @if (TempData["Notice"] is string notice)
             {
@@ -29,10 +35,38 @@
 
             <p class="auth-text">
                 Didn’t Get OTP?
-                <button type="submit" class="auth-linkbtn" asp-action="ResendOtp" formnovalidate>Resend OTP</button>
+                <button type="submit"
+                        id="resend-otp-btn"
+                        class="auth-linkbtn"
+                        asp-action="ResendOtp"
+                        data-cooldown="@cooldown"
+                        disabled="@(cooldown > 0 ? "disabled" : null)"
+                        formnovalidate>
+                    @(cooldown > 0 ? $"Resend OTP ({cooldown}s)" : "Resend OTP")
+                </button>
             </p>
 
             <button type="submit" class="auth-btn auth-btn--primary">SUBMIT</button>
         </div>
     </form>
 </section>
+
+<script>
+    (function () {
+        var btn = document.getElementById('resend-otp-btn');
+        if (!btn) return;
+        var remaining = parseInt(btn.getAttribute('data-cooldown') || '0', 10);
+        if (!remaining || remaining <= 0) return;
+
+        var timer = setInterval(function () {
+            remaining -= 1;
+            if (remaining <= 0) {
+                clearInterval(timer);
+                btn.disabled = false;
+                btn.textContent = 'Resend OTP';
+            } else {
+                btn.textContent = 'Resend OTP (' + remaining + 's)';
+            }
+        }, 1000);
+    })();
+</script>

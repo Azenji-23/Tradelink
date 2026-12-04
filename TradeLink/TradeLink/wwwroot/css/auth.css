@@ -1,0 +1,478 @@
+﻿/* TradeLink - Log in / Sign up / OTP pages
+   Values are taken from the layout screenshots. */
+
+:root {
+    --auth-bg: #f4f8fc; /* page + input fill */
+    --auth-card: #c8d1d9; /* card */
+    --auth-ink: #000;
+    --auth-primary: #004aad; /* links + Submit */
+    --auth-primary-dark: #003a88;
+    --auth-accent: #38b6ff; /* "Resend OTP" */
+    --auth-error: #9b1c1c;
+    --auth-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.auth-body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--auth-bg);
+    color: var(--auth-ink);
+    font-family: var(--auth-font);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* ---------- logo (top-left circle, cropped from the existing Logo.png) ---------- */
+
+.auth-logo {
+    position: absolute;
+    top: 21px;
+    left: 18px;
+    z-index: 2;
+    display: block;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+    .auth-logo img {
+        position: absolute;
+        top: -23px;
+        left: -18px;
+        width: 117px;
+        max-width: none;
+        height: auto;
+    }
+
+    .auth-logo:focus-visible {
+        outline: 2px solid var(--auth-primary);
+        outline-offset: 3px;
+    }
+
+/* ---------- page + card ---------- */
+
+.auth-main {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+}
+
+.auth-main--top {
+    align-items: flex-start;
+    padding-top: 31px;
+}
+
+.auth-card {
+    --title-gap: 50px;
+    width: 100%;
+    max-width: 528px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--auth-card);
+    border-radius: 10px;
+    padding: 48px 24px 36px;
+    text-align: center;
+}
+
+.auth-card--login {
+    max-width: 462px;
+    padding-top: 51px;
+    padding-bottom: 48px;
+    --title-gap: 29px;
+}
+
+.auth-card--signup {
+    padding-top: 32px;
+    padding-bottom: 16px;
+    --title-gap: 52px;
+    min-height: 570px;
+}
+
+.auth-card--otp {
+    padding-top: 48px;
+    padding-bottom: 36px;
+    --title-gap: 50px;
+}
+
+.auth-title {
+    margin: 0 0 var(--title-gap);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+/* ---------- form ---------- */
+
+.auth-form {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.auth-fields {
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.auth-card--login .auth-fields {
+    max-width: 300px;
+}
+
+.auth-field {
+    width: 100%;
+}
+
+.auth-field--select {
+    margin-top: -15px;
+}
+/* the layout sets this box closer to Number */
+
+.auth-input {
+    display: block;
+    width: 100%;
+    height: 40px;
+    padding: 0 20px;
+    border: 1px solid var(--auth-ink);
+    border-radius: 999px;
+    background: var(--auth-bg);
+    color: var(--auth-ink);
+    font: inherit;
+    font-size: 1rem;
+    text-align: center;
+}
+
+.auth-input--lg {
+    height: 56px;
+    font-size: .875rem;
+}
+
+.auth-input::placeholder {
+    color: var(--auth-ink);
+    opacity: 1;
+}
+
+.auth-input:focus-visible,
+.auth-select__toggle:focus-visible,
+.auth-option:focus-visible,
+.auth-btn:focus-visible,
+.auth-linkbtn:focus-visible,
+.auth-text a:focus-visible,
+.auth-check input:focus-visible {
+    outline: 2px solid var(--auth-primary);
+    outline-offset: 2px;
+}
+
+/* ---------- text + links ---------- */
+
+.auth-text {
+    margin: 0;
+    font-size: 1.375rem;
+    line-height: 1.25;
+}
+
+    .auth-text a {
+        color: var(--auth-primary);
+        text-decoration: underline;
+    }
+
+        .auth-text a:hover {
+            color: var(--auth-primary-dark);
+        }
+
+.auth-linkbtn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--auth-accent);
+    font: inherit;
+    cursor: pointer;
+}
+
+    .auth-linkbtn:hover:not(:disabled) {
+        text-decoration: underline;
+    }
+
+    .auth-linkbtn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        text-decoration: none;
+    }
+
+/* ---------- buttons ---------- */
+
+.auth-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border: 1px solid var(--auth-ink);
+    border-radius: 999px;
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+}
+
+.auth-btn--primary {
+    width: 100%;
+    background: var(--auth-primary);
+    color: #fff;
+}
+
+    .auth-btn--primary:hover {
+        background: var(--auth-primary-dark);
+    }
+
+.auth-btn--secondary {
+    width: 100%;
+    border-width: 2px;
+    background: var(--auth-bg);
+    color: var(--auth-ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+    .auth-btn--secondary:hover {
+        background: #fff;
+    }
+
+.auth-actions {
+    width: 100%;
+    margin-top: auto;
+    padding-top: 24px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.auth-btn--next {
+    min-width: 72px;
+    height: 34px;
+    padding: 0 18px;
+    border-width: 2px;
+    background: var(--auth-bg);
+    color: var(--auth-ink);
+    font-size: .9375rem;
+    font-weight: 700;
+}
+
+    .auth-btn--next:hover {
+        background: #fff;
+    }
+
+/* ---------- "Type of User" accordion ---------- */
+
+.auth-select {
+    border: 1px solid var(--auth-ink);
+    border-radius: 20px;
+    background: var(--auth-bg);
+    overflow: hidden;
+    text-align: left;
+}
+
+.auth-select__toggle,
+.auth-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    border: 0;
+    background: none;
+    color: var(--auth-ink);
+    font: inherit;
+    font-size: .9375rem;
+    cursor: pointer;
+}
+
+.auth-select__toggle {
+    height: 38px;
+    padding: 0 12px 0 44px; /* left padding balances the chevron so the label is centered */
+    justify-content: space-between;
+}
+
+    .auth-select__toggle span {
+        flex: 1;
+        text-align: center;
+    }
+
+    .auth-select__toggle:hover span,
+    .auth-select__toggle:focus-visible span {
+        text-decoration: underline;
+    }
+
+.auth-select__panel {
+    border-top: 1px solid var(--auth-ink);
+}
+
+.auth-option {
+    min-height: 35px;
+    padding: 0 12px 0 9px;
+    font-weight: 700;
+}
+
+    .auth-option + .auth-trades,
+    .auth-trades + .auth-option,
+    .auth-option + .auth-option {
+        border-top: 1px solid var(--auth-ink);
+    }
+
+/* while the trade list is open the Customer row steps aside, as in the layout */
+.auth-trades:not([hidden]) ~ .auth-option {
+    display: none;
+}
+
+.auth-option.is-selected span,
+.auth-option[aria-expanded="true"] span {
+    text-decoration: underline;
+}
+
+.auth-chevron {
+    flex: none;
+    transition: transform .15s ease;
+}
+
+.auth-select__toggle[aria-expanded="true"] .auth-chevron,
+.auth-option[aria-expanded="true"] .auth-chevron {
+    transform: rotate(90deg);
+}
+
+.auth-trades {
+    margin: 0;
+    padding: 10px 9px 12px;
+    border: 0;
+    border-top: 1px solid var(--auth-ink);
+}
+
+.auth-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 20px;
+    font-size: .9375rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .auth-check input {
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        accent-color: var(--auth-primary);
+    }
+
+/* ---------- validation messages ---------- */
+
+.auth-error {
+    margin-top: 6px;
+    color: var(--auth-error);
+    font-size: .875rem;
+    line-height: 1.3;
+}
+
+.auth-notice {
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: #e6f2fc;
+    border: 1px solid #004aad;
+    color: #0b1f3a;
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+    .auth-error:empty,
+    .validation-summary-valid {
+        display: none;
+    }
+
+    .auth-error ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+.auth-fields > .auth-error {
+    margin: -12px 0 -12px;
+}
+/* summary sits above the first field without adding a full gap */
+
+/* ---------- helpers ---------- */
+
+.visually-hidden,
+.visually-hidden-focusable:not(:focus) {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-chevron {
+        transition: none;
+    }
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 760px) {
+    /* keep the card clear of the logo */
+    .auth-main,
+    .auth-main--top {
+        align-items: flex-start;
+        padding-top: 104px;
+    }
+}
+
+@media (max-width: 600px) {
+    .auth-card,
+    .auth-card--login,
+    .auth-card--signup,
+    .auth-card--otp {
+        padding-left: 16px;
+        padding-right: 16px;
+        --title-gap: 28px;
+    }
+
+    .auth-card--login {
+        padding-top: 36px;
+        padding-bottom: 40px;
+    }
+
+    .auth-card--signup {
+        padding-top: 28px;
+        min-height: 0;
+    }
+
+    .auth-card--otp {
+        padding-top: 36px;
+        padding-bottom: 28px;
+    }
+
+    .auth-fields {
+        gap: 22px;
+    }
+
+    .auth-text {
+        font-size: 1.125rem;
+    }
+}
