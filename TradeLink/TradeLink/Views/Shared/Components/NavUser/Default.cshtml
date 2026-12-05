@@ -1,0 +1,38 @@
+@using TradeLink.Components
+@model NavUserVm
+@{
+    var profileController = Model.Role == "Tradesman" ? "Tradesman" : "Customer";
+    var avatarSrc = string.IsNullOrWhiteSpace(Model.PhotoPath) ? null : Model.PhotoPath;
+    var displayName = string.IsNullOrWhiteSpace(Model.FullName) ? "Profile" : Model.FullName;
+}
+
+<div class="tl-nav-right">
+    <a class="tl-profile-link" asp-controller="@profileController" asp-action="Profile" title="View @displayName's profile">@displayName</a>
+    <a class="tl-avatar-link" asp-controller="@profileController" asp-action="Profile" aria-label="Your profile">
+        @if (avatarSrc != null)
+        {
+            <img src="@avatarSrc" alt="@Model.FullName" class="tl-avatar-img" />
+        }
+        else
+        {
+            <span class="tl-avatar-placeholder" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="100%" height="100%">
+                    <defs>
+                        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#cbeeff" />
+                            <stop offset="100%" stop-color="#f2fbff" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="64" height="64" fill="url(#skyGrad)" />
+                    <path d="M22 25a7 7 0 0 1 13-2 5 5 0 0 1 6 5H20a4 4 0 0 1 2-3z" fill="#fff" />
+                    <path d="M0 44c14-6 28-4 40 2 9 4 17 2 24-2v20H0z" fill="#b7d87c" />
+                    <path d="M0 50c18 4 30-7 48-5 7 1 12 4 16 6v13H0z" fill="#7fa500" />
+                </svg>
+            </span>
+        }
+    </a>
+    <form asp-controller="Account" asp-action="Logout" method="post" class="tl-logout-form">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="tl-logout-btn" title="Log out">Log out</button>
+    </form>
+</div>
