@@ -1,56 +1,157 @@
-﻿<!DOCTYPE html>
+﻿@inject TradeLink.Data.AppDbContext Db
+@using Microsoft.EntityFrameworkCore
+@using TradeLink.Services
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - TradeLink</title>
-    <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/TradeLink.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TradeLink</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Home">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Profile">Profile</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Pending">Pending</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Messages">Messages</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="About">About Us</a>
-                        </li>
-                    </ul>
-                </div>
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var isTradesman = User.IsInRole("Tradesman");
+    var isCustomer = User.IsInRole("Customer");
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var roleThemeClass = isTradesman ? "tl-role-tradesman" : (isCustomer ? "tl-role-customer" : "tl-role-guest");
+    var roleLabel = isTradesman ? "Tradesman" : (isCustomer ? "Customer" : "Guest");
+    var uid = isAuthenticated ? JobLifecycleHelper.GetUserId(User) : null;
+    var unreadBadge = uid.HasValue
+        ? await Db.Messages.AsNoTracking().CountAsync(m =>
+            m.ReadAt == null
+            && m.SenderId != uid.Value
+            && m.Conversation != null
+            && (isTradesman
+                ? m.Conversation.TradesmanUserId == uid.Value
+                : m.Conversation.CustomerId == uid.Value))
+        : 0;
+
+    var homeController = isTradesman ? "Tradesman" : (isCustomer ? "Customer" : "Home");
+    var searchAction = "Index";
+    var isHomeActive = (ctrl == "Home" && act is "Index" or "Tradesman")
+                       || (ctrl == "Customer" && act is "Index" or "Tradesman")
+                       || (ctrl == "Tradesman" && act is "Index" or "LeadDetails");
+    var isRequestsActive = (ctrl is "Customer" or "Tradesman") && act is "Requests" or "RequestDetails" or "JobDetails";
+    var isMessagesActive = ctrl == "Messages";
+    var isAboutActive = ctrl == "Home" && act == "About";
+}
+<body class="tl-body @roleThemeClass">
+    <header class="tl-header">
+        <div class="tl-header-inner">
+            <div class="tl-brand-wrap">
+                <a class="tl-logo-circle" asp-controller="@homeController" asp-action="Index" aria-label="TradeLink Home">
+                    <img src="~/css/Images/Logo.png" alt="TradeLink" />
+                </a>
+                <span class="tl-role-tag">@roleLabel</span>
             </div>
-        </nav>
+
+            <div class="tl-search-wrap">
+                <button type="button" class="tl-search-trigger" id="tl-search-toggle" aria-label="Toggle search" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <line x1="16.65" y1="16.65" x2="21" y2="21" />
+                    </svg>
+                </button>
+                <form asp-controller="@homeController" asp-action="@searchAction" method="get" class="tl-header-search" id="tl-header-search" hidden>
+                    <input type="search" name="query" value="@Context.Request.Query["query"]"
+                           placeholder="@(isTradesman ? "Search open job requests..." : "Search tradesmen, skills, city...")"
+                           aria-label="Search" />
+                    <button type="submit">Go</button>
+                </form>
+            </div>
+
+            <button type="button" class="tl-mobile-menu-btn" id="tl-mobile-menu-btn" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+
+            <nav class="tl-nav" id="tl-main-nav" aria-label="Main navigation">
+                <ul class="tl-nav-list">
+                    <li>
+                        <a class="tl-nav-pill @(isHomeActive ? "is-active" : "")" asp-controller="@homeController" asp-action="Index">Home</a>
+                    </li>
+                    @if (isCustomer)
+                    {
+                        <li>
+                            <a class="tl-nav-pill @(isRequestsActive ? "is-active" : "")" asp-controller="Customer" asp-action="Requests">Requests</a>
+                        </li>
+                        <li>
+                            <a class="tl-nav-pill @(isMessagesActive ? "is-active" : "")" asp-controller="Messages" asp-action="Index">
+                                Messages
+                                @if (unreadBadge > 0)
+                                {
+                                    <span class="tl-badge tl-badge--navy">@unreadBadge</span>
+                                }
+                            </a>
+                        </li>
+                    }
+                    else if (isTradesman)
+                    {
+                        <li>
+                            <a class="tl-nav-pill @(isRequestsActive ? "is-active" : "")" asp-controller="Tradesman" asp-action="Requests">Requests</a>
+                        </li>
+                        <li>
+                            <a class="tl-nav-pill @(isMessagesActive ? "is-active" : "")" asp-controller="Messages" asp-action="Index">
+                                Messages
+                                @if (unreadBadge > 0)
+                                {
+                                    <span class="tl-badge tl-badge--navy">@unreadBadge</span>
+                                }
+                            </a>
+                        </li>
+                    }
+                    <li>
+                        <a class="tl-nav-pill @(isAboutActive ? "is-active" : "")" asp-controller="Home" asp-action="About">About us</a>
+                    </li>
+                </ul>
+            </nav>
+
+            @if (isAuthenticated)
+            {
+                @await Component.InvokeAsync("NavUser")
+            }
+            else
+            {
+                <div class="tl-nav-right">
+                    <a class="tl-guest-btn tl-guest-btn--ghost" asp-controller="Account" asp-action="Login">Log in</a>
+                    <a class="tl-guest-btn tl-guest-btn--solid" asp-controller="Account" asp-action="SignUp">Sign Up</a>
+                </div>
+            }
+        </div>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="tl-page-shell">
+        @if (TempData["Notice"] is string notice)
+        {
+            <div class="tl-toast tl-toast--notice" role="status">
+                <span>@notice</span>
+                <button type="button" class="tl-toast-close" aria-label="Dismiss">&times;</button>
+            </div>
+        }
+        @if (TempData["Error"] is string err)
+        {
+            <div class="tl-toast tl-toast--error" role="alert">
+                <span>@err</span>
+                <button type="button" class="tl-toast-close" aria-label="Dismiss">&times;</button>
+            </div>
+        }
+
+        <main role="main" class="tl-main">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - TradeLink - <a asp-area="" asp-controller="Home" asp-action="Privacy"></a>
+    <footer class="tl-footer">
+        <div class="tl-footer-inner">
+            <span>&copy; 2026 TradeLink &mdash; Connecting Customers &amp; Trusted Tradesmen</span>
+            <div class="tl-footer-links">
+                <a asp-controller="Home" asp-action="Privacy">Privacy &amp; Terms</a>
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
