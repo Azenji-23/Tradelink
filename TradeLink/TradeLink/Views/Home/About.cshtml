@@ -1,6 +1,37 @@
 ﻿@{
     ViewData["Title"] = "About Us";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>TradeLink connects customers with trusted tradesmen. Replace this text with your own description of the website.</p>
+<div class="tl-detail-wrap">
+    <div class="tl-subpanel mt-0">
+        <h1 class="h3 mb-3">About TradeLink</h1>
+        <p class="lead text-muted">
+            TradeLink connects Metro Manila customers with verified skilled tradesmen—plumbers, electricians, carpenters, painters, masons, and welders—in one organized platform.
+        </p>
+        <div class="row g-4 mt-2">
+            <div class="col-md-6">
+                <div class="p-3 border rounded-3 h-100 bg-light">
+                    <h2 class="h5">For Customers</h2>
+                    <p class="mb-0">
+                        Search and filter tradesmen by skill, rating, city, availability, and price range. Post job requests with photos, compare quotes, chat directly, and leave verified reviews once work is completed.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 border rounded-3 h-100 bg-light">
+                    <h2 class="h5">For Tradesmen</h2>
+                    <p class="mb-0">
+                        Showcase your main and secondary trades, experience, service rates, service areas, and portfolio photos. Browse matching customer job leads, submit quotes, manage active jobs, and communicate directly with clients.
+                    </p>
+                </div>
+            </div>
+        </div>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <div class="mt-4 d-flex gap-2">
+                <a asp-controller="Home" asp-action="Index" class="tl-btn tl-btn--primary">Browse Tradesmen</a>
+                <a asp-controller="Account" asp-action="SignUp" class="tl-btn tl-btn--light">Create an Account</a>
+            </div>
+        }
+    </div>
+</div>
