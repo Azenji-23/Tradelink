@@ -1,6 +1,94 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacy Policy & Terms of Service";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="tl-detail-wrap">
+    <div class="tl-subpanel mt-0">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+                <h1 class="h3 mb-1">Data Privacy Policy &amp; Terms of Service</h1>
+                <p class="text-muted small mb-0">
+                    In compliance with <strong>Republic Act No. 10173 (Data Privacy Act of 2012 of the Philippines)</strong> &bull; TradeLink Version 1.0
+                </p>
+            </div>
+            <span class="tl-badge tl-badge--navy">R.A. 10173 Compliant</span>
+        </div>
+
+        <section class="tl-legal-section">
+            <h2 class="h5">1. Commitment Under the Philippine Data Privacy Act of 2012 (R.A. 10173)</h2>
+            <p class="mb-0">
+                TradeLink respects your right to privacy and processes personal information in accordance with Republic Act No. 10173
+                (the <strong>Data Privacy Act of 2012</strong>), its Implementing Rules and Regulations (IRR), and issuances of the
+                <strong>National Privacy Commission (NPC)</strong>. All personal data is collected and processed under the principles of
+                <em>Transparency</em>, <em>Legitimate Purpose</em>, and <em>Proportionality</em>.
+            </p>
+        </section>
+
+        <section class="tl-legal-section">
+            <h2 class="h5">2. Personal Information We Collect</h2>
+            <p class="mb-2">Only information necessary to operate TradeLink is collected:</p>
+            <ul class="mb-0">
+                <li><strong>Account &amp; Verification Data:</strong> Full name, email address or mobile number, contact number, encrypted password hash, profile photo, selected role (Customer / Tradesman), and temporary 6-digit OTP verification codes.</li>
+                <li><strong>Tradesman Profile &amp; Credentials:</strong> Display name, main and secondary trades, years of experience, professional bio, availability status, service areas (Metro Manila cities/municipality), service pricing, and uploaded portfolio/proof photos.</li>
+                <li><strong>Job Requests &amp; Quotes:</strong> Job title, required trade, city location, preferred date, optional budget range, work description, up to 5 job photos, and tradesman quotes/scopes of work.</li>
+                <li><strong>Communications &amp; Trust Records:</strong> In-app messages, message photo attachments, job completion timestamps, customer ratings (1–5), reviews, tradesman replies, and moderation/audit logs.</li>
+            </ul>
+        </section>
+
+        <section class="tl-legal-section">
+            <h2 class="h5">3. How We Use &amp; Protect Your Data</h2>
+            <ul class="mb-0">
+                <li><strong>Account Security:</strong> Verifying accounts via OTP (`FR-002`), securing logins with salted password hashes (`PasswordHasher`), and preventing unauthorized role access on the server.</li>
+                <li><strong>Service Matching:</strong> Allowing Guests and Customers to search and filter tradesmen, and allowing Tradesmen to view matching open job requests in their trades and service areas.</li>
+                <li><strong>Direct Contact Sharing:</strong> Contact numbers are shared between a Customer and a Tradesman when a job request is accepted or an inquiry conversation is opened so both parties can coordinate work.</li>
+                <li><strong>No Data Selling:</strong> TradeLink does not sell, rent, or trade your personal information to third-party advertisers.</li>
+            </ul>
+        </section>
+
+        <section class="tl-legal-section">
+            <h2 class="h5">4. Data Retention &amp; Account Deletion</h2>
+            <p class="mb-0">
+                Job requests and conversation history are retained for at least <strong>12 months</strong> after a job closes (`FR-029`)
+                to preserve service records and resolve reports. You may deactivate and soft-delete your account anytime from your
+                <strong>Profile</strong> page (`FR-006`).
+            </p>
+        </section>
+
+        <section class="tl-legal-section">
+            <h2 class="h5">5. Your Rights as a Data Subject (R.A. 10173, Chapter IV)</h2>
+            <p class="mb-2">Under Philippine law, you have the right to:</p>
+            <ul class="mb-0">
+                <li><strong>Be Informed</strong> about how your personal data is collected and processed.</li>
+                <li><strong>Access</strong> the personal information TradeLink holds about you.</li>
+                <li><strong>Rectify</strong> inaccurate or outdated profile details directly from your Profile settings.</li>
+                <li><strong>Erase or Block</strong> your account data when no longer needed or upon account deletion request.</li>
+                <li><strong>Object</strong> to unauthorized processing, request <strong>Data Portability</strong>, claim <strong>Damages</strong> for unlawful handling, and file a complaint with the <strong>National Privacy Commission (NPC)</strong>.</li>
+            </ul>
+        </section>
+
+        <section class="tl-legal-section">
+            <h2 class="h5">6. Terms of Service (Platform Scope &amp; User Responsibilities)</h2>
+            <ul class="mb-0">
+                <li><strong>Connection Platform Only:</strong> TradeLink connects Customers and independent Tradesmen. TradeLink is not an employer of tradesmen and is not a party to off-platform service agreements.</li>
+                <li><strong>Version 1.0 Exclusions:</strong> TradeLink V1.0 does <strong>not</strong> process online payments, legal contracts or e-signatures, voice/video calls, or recurring subscription plans. Pricing and payment methods are agreed directly between Customer and Tradesman.</li>
+                <li><strong>Truthful Information &amp; Conduct:</strong> Tradesmen must provide accurate skills, credentials, and portfolio proof; Customers must submit genuine job requests and fair reviews. Harassment, fraud, or abuse may result in account suspension or job cancellation by administrators.</li>
+            </ul>
+        </section>
+
+        <div class="mt-4 d-flex gap-2 flex-wrap">
+            @if (User.IsInRole("Tradesman"))
+            {
+                <a asp-controller="Tradesman" asp-action="Index" class="tl-btn tl-btn--primary tl-btn--sm">Back to Tradesman Home</a>
+            }
+            else if (User.IsInRole("Customer"))
+            {
+                <a asp-controller="Customer" asp-action="Index" class="tl-btn tl-btn--primary tl-btn--sm">Back to Customer Home</a>
+            }
+            else
+            {
+                <a asp-controller="Home" asp-action="Index" class="tl-btn tl-btn--primary tl-btn--sm">Back to Browse</a>
+                <a asp-controller="Account" asp-action="Login" class="tl-btn tl-btn--light tl-btn--sm">Log in</a>
+            }
+        </div>
+    </div>
+</div>
