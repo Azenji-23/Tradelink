@@ -1,0 +1,275 @@
+@model CustomerHomeVm
+@{
+    ViewData["Title"] = Model.IsGuest ? "Browse Tradesmen" : "Customer Dashboard";
+    var formController = Model.IsGuest ? "Home" : "Customer";
+}
+
+<div class="tl-workspace">
+    <aside class="tl-filter-rail" aria-label="Filter controls">
+        <button type="button" class="tl-filter-btn" data-filter-toggle aria-expanded="false" aria-controls="tl-filter-drawer" title="Filter Tradesmen">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6" /><circle cx="9" cy="6" r="2" fill="currentColor" />
+                <line x1="4" y1="12" x2="20" y2="12" /><circle cx="15" cy="12" r="2" fill="currentColor" />
+                <line x1="4" y1="18" x2="20" y2="18" /><circle cx="11" cy="18" r="2" fill="currentColor" />
+            </svg>
+        </button>
+    </aside>
+
+    <aside class="tl-filter-drawer" id="tl-filter-drawer" hidden>
+        <div class="tl-filter-drawer-head">
+            <strong>Filters</strong>
+            <button type="button" class="tl-filter-btn" data-filter-toggle aria-label="Close filters">&times;</button>
+        </div>
+
+        <form asp-controller="@formController" asp-action="Index" method="get">
+            @if (!string.IsNullOrWhiteSpace(Model.Query))
+            {
+                <input type="hidden" name="query" value="@Model.Query" />
+            }
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Rating</p>
+                @for (int stars = 5; stars >= 1; stars--)
+                {
+                    <label class="tl-filter-check">
+                        <input type="radio" name="minRating" value="@stars" checked="@(Model.MinRating == stars)" />
+                        <span>@(new string('★', stars))@(new string('☆', 5 - stars))</span>
+                    </label>
+                }
+                <label class="tl-filter-check">
+                    <input type="radio" name="minRating" value="" checked="@(!Model.MinRating.HasValue)" />
+                    <span>Any Rating</span>
+                </label>
+            </div>
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Skill/s</p>
+                @foreach (var trade in Model.Trades)
+                {
+                    <label class="tl-filter-check">
+                        <input type="checkbox" name="selectedTradeIds" value="@trade.Id" checked="@Model.SelectedTradeIds.Contains(trade.Id)" />
+                        <span>@trade.Name</span>
+                    </label>
+                }
+            </div>
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Price Range</p>
+                <div class="tl-price-row">
+                    <span>MIN:</span>
+                    <input type="number" name="minPrice" value="@Model.MinPrice" min="0" step="50" placeholder="₱" />
+                </div>
+                <div class="tl-price-row">
+                    <span>MAX:</span>
+                    <input type="number" name="maxPrice" value="@Model.MaxPrice" min="0" step="50" placeholder="₱" />
+                </div>
+            </div>
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">City</p>
+                <div class="tl-city-scroll">
+                    @foreach (var city in Model.Cities)
+                    {
+                        <label class="tl-filter-check">
+                            <input type="checkbox" name="selectedCityIds" value="@city.Id" checked="@Model.SelectedCityIds.Contains(city.Id)" />
+                            <span>@city.Name</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Availability &amp; Trust</p>
+                <select name="availability" class="tl-filter-select mb-2">
+                    <option value="">Any Availability</option>
+                    <option value="Available" selected="@(Model.Availability == Availability.Available)">Available</option>
+                    <option value="Busy" selected="@(Model.Availability == Availability.Busy)">Busy</option>
+                    <option value="NotTakingJobs" selected="@(Model.Availability == Availability.NotTakingJobs)">Not Taking Jobs</option>
+                </select>
+                <label class="tl-filter-check">
+                    <input type="checkbox" name="verifiedOnly" value="true" checked="@Model.VerifiedOnly" />
+                    <span>Verified Only</span>
+                </label>
+                @if (!Model.IsGuest)
+                {
+                    <label class="tl-filter-check">
+                        <input type="checkbox" name="favoritesOnly" value="true" checked="@Model.FavoritesOnly" />
+                        <span>Favorites Only</span>
+                    </label>
+                }
+            </div>
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Sort By</p>
+                <select name="sort" class="tl-filter-select">
+                    <option value="relevance" selected="@(Model.Sort == "relevance")">Relevance</option>
+                    <option value="rating" selected="@(Model.Sort == "rating")">Highest Rating</option>
+                    <option value="completed" selected="@(Model.Sort == "completed")">Most Completed Jobs</option>
+                </select>
+            </div>
+
+            <div class="tl-filter-actions">
+                <button type="submit" class="tl-btn tl-btn--accent tl-btn--sm">Apply</button>
+                <a asp-controller="@formController" asp-action="Index" class="tl-btn tl-btn--light tl-btn--sm">Reset</a>
+            </div>
+        </form>
+    </aside>
+
+    <div class="tl-content-area">
+        <div class="tl-toolbar">
+            <div>
+                <h1 class="tl-page-heading">Available Tradesmen</h1>
+                @if (!string.IsNullOrWhiteSpace(Model.Query))
+                {
+                    <small class="text-muted">Showing results for "<strong>@Model.Query</strong>"</small>
+                }
+            </div>
+
+            <div class="tl-summary-strip">
+                @if (!Model.IsGuest)
+                {
+                    <span class="tl-stat-chip">Open Requests: <strong>@Model.OpenCount</strong></span>
+                    <span class="tl-stat-chip">Active Jobs: <strong>@Model.ActiveCount</strong></span>
+                    <span class="tl-stat-chip">Completed: <strong>@Model.CompletedCount</strong></span>
+                    <span class="tl-stat-chip">Unread Messages: <strong>@Model.UnreadMessagesCount</strong></span>
+                    <a asp-controller="Customer" asp-action="Requests" class="tl-btn tl-btn--primary tl-btn--sm">+ Post a Job</a>
+                }
+                else
+                {
+                    <span class="tl-stat-chip">Guest Preview</span>
+                    <a asp-controller="Account" asp-action="Login" class="tl-btn tl-btn--primary tl-btn--sm">Log in to Hire</a>
+                }
+            </div>
+        </div>
+
+        @if (Model.IsGuest)
+        {
+            <div class="tl-guest-banner">
+                <div>
+                    <strong>Browsing as Guest</strong> &mdash; Search, filter, and inspect tradesman profiles and portfolios freely.
+                    An account is required to post job requests, favorite tradesmen, or send messages.
+                </div>
+                <div class="tl-guest-banner-actions">
+                    <a asp-controller="Account" asp-action="Login" class="tl-btn tl-btn--primary tl-btn--sm">Log in</a>
+                    <a asp-controller="Account" asp-action="SignUp" class="tl-btn tl-btn--light tl-btn--sm">Create Account</a>
+                </div>
+            </div>
+        }
+
+        @if (Model.Tradesmen.Count == 0)
+        {
+            <div class="tl-empty">
+                <p class="mb-2"><strong>No tradesmen matched your current filters.</strong></p>
+                <a asp-controller="@formController" asp-action="Index" class="tl-btn tl-btn--primary tl-btn--sm">Clear Filters</a>
+            </div>
+        }
+        else
+        {
+            <div class="tl-tm-grid">
+                @foreach (var item in Model.Tradesmen)
+                {
+                    <div class="tl-tm-card">
+                        @if (!Model.IsGuest)
+                        {
+                            <form asp-controller="Customer" asp-action="ToggleFavorite" asp-route-id="@item.ProfileId" method="post" class="tl-fav-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                <button type="submit" class="tl-fav-btn" title="@(item.IsFavorite ? "Remove from favorites" : "Save favorite")">
+                                    @(item.IsFavorite ? "♥" : "♡")
+                                </button>
+                            </form>
+                        }
+
+                        <a asp-controller="@formController" asp-action="Tradesman" asp-route-id="@item.ProfileId" class="tl-tm-card-link">
+                            <div class="tl-tm-left">
+                                <div class="tl-tm-avatar">
+                                    @if (!string.IsNullOrWhiteSpace(item.PhotoPath))
+                                    {
+                                        <img src="@item.PhotoPath" alt="@item.DisplayName" />
+                                    }
+                                    else
+                                    {
+                                        @await Html.PartialAsync("_PlaceholderImage")
+                                    }
+                                </div>
+
+                                <div class="tl-tm-identity">
+                                    <div class="tl-tm-name-row">
+                                        <h2 class="tl-tm-name">@item.DisplayName</h2>
+                                        @if (item.IsVerified)
+                                        {
+                                            <span class="tl-badge tl-badge--green">✓ Verified</span>
+                                        }
+                                    </div>
+
+                                    <div class="tl-tm-line"><strong>Skills:</strong> @item.SkillsText</div>
+                                    <div class="tl-tm-line"><strong>Area:</strong> @item.AreasText</div>
+                                    <div class="tl-tm-line">
+                                        <strong>Exp:</strong> @item.YearsOfExperience @(item.YearsOfExperience == 1 ? "yr" : "yrs")
+                                        &bull;
+                                        @(item.StartingPrice.HasValue ? $"From ₱{item.StartingPrice.Value:N0}" : $"Joined {item.JoinedDate:MMM yyyy}")
+                                    </div>
+
+                                    <div class="tl-card-badges">
+                                        <span class="tl-badge tl-badge--light">★ @(item.ReviewCount > 0 ? item.AverageRating.ToString("0.0") : "New") (@item.ReviewCount)</span>
+                                        <span class="tl-badge tl-badge--light">@item.Availability</span>
+                                        <span class="tl-badge tl-badge--light">@item.CompletedJobs done</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tl-tm-proof">
+                                <div class="tl-tm-proof-head">
+                                    <span>Portfolio &amp; Proof</span>
+                                    <span class="tl-tm-proof-count">
+                                        @(item.TotalPortfolioCount > 0 ? $"{item.TotalPortfolioCount} photo{(item.TotalPortfolioCount == 1 ? "" : "s")}" : (item.IsVerified ? "Credentials" : "Services"))
+                                    </span>
+                                </div>
+
+                                @if (item.PortfolioPhotos.Count > 0)
+                                {
+                                    <div class="tl-tm-proof-grid">
+                                        @for (int i = 0; i < item.PortfolioPhotos.Count; i++)
+                                        {
+                                            var extra = item.TotalPortfolioCount - 4;
+                                            <div class="tl-tm-proof-tile">
+                                                <img src="@item.PortfolioPhotos[i]" alt="@item.DisplayName work @(i + 1)" />
+                                                @if (i == 3 && extra > 0)
+                                                {
+                                                    <span class="tl-tm-proof-more">+@extra</span>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="tl-tm-proof-empty">
+                                        <div class="tl-tm-proof-slot">
+                                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <rect x="3" y="4" width="18" height="14" rx="2" />
+                                                <path d="M7 14l3-3 3 3 2-2 2 2" />
+                                            </svg>
+                                            <span>@(item.IsVerified ? "ID & Trade Vetted" : "Work Portfolio")</span>
+                                        </div>
+                                        @if (item.HighlightServices.Count > 0)
+                                        {
+                                            <div class="tl-tm-services">
+                                                @foreach (var svc in item.HighlightServices)
+                                                {
+                                                    <span class="tl-tm-service-pill">@svc</span>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+
+                                <div class="tl-tm-cta">View profile &amp; work &rarr;</div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

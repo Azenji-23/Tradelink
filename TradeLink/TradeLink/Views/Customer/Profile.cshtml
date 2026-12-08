@@ -1,0 +1,186 @@
+@model CustomerProfileVm
+@{
+    ViewData["Title"] = "Customer Profile";
+}
+
+<div class="tl-profile-wrap">
+    <div class="tl-profile-header">
+        <a asp-controller="Customer" asp-action="Index" class="tl-back-circle" aria-label="Back to Dashboard">&times;</a>
+
+        <div class="tl-profile-avatar">
+            @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+            {
+                <img src="@Model.PhotoPath" alt="@Model.FullName" />
+            }
+            else
+            {
+                @await Html.PartialAsync("_PlaceholderImage")
+            }
+        </div>
+
+        <div class="tl-profile-meta">
+            <h1>@Model.FullName</h1>
+            <p><strong>Email:</strong> @(Model.Email ?? "Not set")</p>
+            <p><strong>Contact no.:</strong> @(Model.ContactNumber ?? "Not set")</p>
+            <p><strong>City:</strong> @Model.PrimaryCity</p>
+        </div>
+
+        <div class="tl-profile-tools">
+            <button type="button" class="tl-edit-square-btn" data-toggle-target="#customer-edit-panel" aria-expanded="false" title="Edit Profile">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <div class="tl-icon-actions m-0">
+                @if (!string.IsNullOrWhiteSpace(Model.ContactNumber))
+                {
+                    <a href="tel:@Model.ContactNumber" class="tl-icon-circle" title="Call @Model.ContactNumber" aria-label="Phone">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.07 3h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L9.1 10.9a16 16 0 0 0 4 4l1.26-1.22a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    </a>
+                }
+                <a asp-controller="Messages" asp-action="Index" class="tl-icon-circle" title="Go to Messages" aria-label="Messages">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="tl-desc-card">
+        <h2 class="h6 text-uppercase fw-bold text-muted mb-3">Hiring Activity &amp; Account Summary</h2>
+        <div class="tl-summary-strip mb-3">
+            <span class="tl-stat-chip">Total Requests: <strong>@Model.TotalRequests</strong></span>
+            <span class="tl-stat-chip">Active / Pending: <strong>@Model.ActiveRequests</strong></span>
+            <span class="tl-stat-chip">Completed: <strong>@Model.CompletedRequests</strong></span>
+            <span class="tl-stat-chip">Member Since: <strong>@Model.CreatedAt.ToString("MMM yyyy")</strong></span>
+        </div>
+
+        @if (Model.FavoriteTradesmen.Count > 0)
+        {
+            <h3 class="h6 fw-bold mt-3">Saved Favorite Tradesmen</h3>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                @foreach (var fav in Model.FavoriteTradesmen)
+                {
+                    <a asp-controller="Customer" asp-action="Tradesman" asp-route-id="@fav.ProfileId" class="tl-btn tl-btn--accent tl-btn--sm">
+                        @fav.DisplayName (@fav.MainTrade)
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">Browse available tradesmen from Home to save favorites and post job requests.</p>
+        }
+    </div>
+
+    <div class="tl-subpanel mt-0 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2 class="h6 text-uppercase fw-bold mb-1">Account Mode &amp; Tradesman Profile</h2>
+            @if (Model.HasTradesmanProfile)
+            {
+                <p class="small text-muted mb-0">
+                    Active mode: <strong>Customer</strong>. Your Tradesman profile (<strong>@(Model.TradesmanMainTrade ?? "Tradesman")</strong>) is ready—only one role runs at a time.
+                </p>
+            }
+            else
+            {
+                <p class="small text-muted mb-0">
+                    Active mode: <strong>Customer</strong>. Add a Tradesman profile to this account if you also offer trade services (only one role runs at a time).
+                </p>
+            }
+        </div>
+        @if (Model.HasTradesmanProfile)
+        {
+            <form asp-controller="Account" asp-action="SwitchRole" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="targetRole" value="Tradesman" />
+                <button type="submit" class="tl-btn tl-btn--accent">Switch to Tradesman Mode</button>
+            </form>
+        }
+        else
+        {
+            <button type="button" class="tl-btn tl-btn--primary" data-toggle-target="#create-tm-profile-panel" aria-expanded="false">
+                Add Tradesman Profile
+            </button>
+        }
+    </div>
+
+    @if (!Model.HasTradesmanProfile)
+    {
+        <div class="tl-subpanel mt-0 mb-4" id="create-tm-profile-panel" hidden>
+            <h2 class="h5 mb-3">Create Tradesman Profile on This Account</h2>
+            <form asp-controller="Account" asp-action="CreateTradesmanProfile" method="post">
+                @Html.AntiForgeryToken()
+                <div class="tl-form-grid">
+                    <div class="tl-form-group">
+                        <label for="ctm-main">Main Trade</label>
+                        <select id="ctm-main" name="mainTradeId" class="tl-select" required>
+                            @foreach (var t in Model.AllTrades)
+                            {
+                                <option value="@t.Id">@t.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="ctm-exp">Years of Experience</label>
+                        <input id="ctm-exp" type="number" name="yearsOfExperience" class="tl-input" value="1" min="0" max="70" />
+                    </div>
+                    <div class="tl-form-group tl-form-group--full">
+                        <label>Secondary Trades (optional)</label>
+                        <div class="d-flex flex-wrap gap-3">
+                            @foreach (var t in Model.AllTrades)
+                            {
+                                <label class="d-flex align-items-center gap-1 fw-normal">
+                                    <input type="checkbox" name="otherTradeIds" value="@t.Id" />
+                                    <span>@t.Name</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                    <div class="tl-form-group tl-form-group--full">
+                        <label for="ctm-desc">Professional Description</label>
+                        <textarea id="ctm-desc" name="description" rows="3" class="tl-textarea" placeholder="Describe your skills and experience..."></textarea>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="tl-btn tl-btn--primary">Create &amp; Switch to Tradesman Mode</button>
+                </div>
+            </form>
+        </div>
+    }
+
+    <div class="tl-subpanel" id="customer-edit-panel" hidden>
+        <h2 class="h5 mb-3">Edit Account Details</h2>
+        <form asp-controller="Customer" asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <div class="tl-form-grid">
+                <div class="tl-form-group">
+                    <label for="cp-name">Full Name</label>
+                    <input id="cp-name" name="FullName" class="tl-input" value="@Model.FullName" required />
+                </div>
+                <div class="tl-form-group">
+                    <label for="cp-phone">Contact Number</label>
+                    <input id="cp-phone" name="ContactNumber" class="tl-input" value="@Model.ContactNumber" />
+                </div>
+                <div class="tl-form-group">
+                    <label for="cp-photo">Profile Photo (JPG/PNG, max 5 MB)</label>
+                    <input id="cp-photo" type="file" name="PhotoFile" class="tl-input" accept=".jpg,.jpeg,.png" />
+                </div>
+                <div class="tl-form-group">
+                    <label for="cp-curpwd">Current Password (only if changing password)</label>
+                    <input id="cp-curpwd" type="password" name="CurrentPassword" class="tl-input" />
+                </div>
+                <div class="tl-form-group">
+                    <label for="cp-newpwd">New Password (min 8 chars)</label>
+                    <input id="cp-newpwd" type="password" name="NewPassword" class="tl-input" />
+                </div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <button type="submit" class="tl-btn tl-btn--primary">Save Profile</button>
+            </div>
+        </form>
+
+        <hr class="my-4" />
+        <form asp-controller="Customer" asp-action="DeleteAccount" method="post" onsubmit="return confirm('Deactivate and soft-delete your account?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="tl-btn tl-btn--danger tl-btn--sm">Delete Account</button>
+        </form>
+    </div>
+</div>
