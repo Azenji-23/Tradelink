@@ -1,0 +1,252 @@
+@model CustomerRequestDetailVm
+@using TradeLink.Services
+@{
+    ViewData["Title"] = Model.Title;
+    var cardModifier = Model.IsPendingGroup ? "tl-detail-card--white" : "tl-detail-card--gray";
+}
+
+<div class="tl-detail-wrap">
+    <div class="tl-detail-card @cardModifier">
+        <a asp-controller="Customer" asp-action="Requests" class="tl-close-circle" aria-label="Close">&times;</a>
+
+        <div>
+            <div class="tl-carousel" data-carousel>
+                @if (Model.Photos.Count > 0)
+                {
+                    for (int i = 0; i < Model.Photos.Count; i++)
+                    {
+                        <div class="tl-carousel-slide @(i == 0 ? "is-active" : "")">
+                            <img src="@Model.Photos[i].FilePath" alt="@Model.Title photo @(i + 1)" />
+                        </div>
+                    }
+                    if (Model.Photos.Count > 1)
+                    {
+                        <button type="button" class="tl-carousel-arrow tl-carousel-arrow--prev" data-carousel-prev aria-label="Previous">&lt;</button>
+                        <button type="button" class="tl-carousel-arrow tl-carousel-arrow--next" data-carousel-next aria-label="Next">&gt;</button>
+                        <div class="tl-carousel-dots">
+                            @for (int i = 0; i < Model.Photos.Count; i++)
+                            {
+                                <button type="button" class="tl-carousel-dot @(i == 0 ? "is-active" : "")" aria-label="Slide @(i + 1)"></button>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="tl-carousel-slide is-active">
+                        @await Html.PartialAsync("_PlaceholderImage")
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="tl-detail-info">
+            <h1 class="h4 fw-bold m-0">@Model.Title</h1>
+            <div class="tl-detail-row"><strong>Name:</strong> @(Model.HiredTradesmanName ?? (Model.IsOpenRequest ? "Open to Tradesmen" : "Awaiting Tradesman"))</div>
+            <div class="tl-detail-row"><strong>Skills:</strong> @Model.TradeName</div>
+            <div class="tl-detail-row"><strong>Area:</strong> @Model.CityName</div>
+            <div class="tl-detail-row"><strong>Preferred Date of Completion:</strong> @Model.PreferredDate.ToString("MMM dd, yyyy")</div>
+            <div class="tl-detail-row">
+                <strong>Status:</strong> @(Model.IsPendingGroup ? $"Pending ({JobLifecycleHelper.FormatStatus(Model.Status)})" : JobLifecycleHelper.FormatStatus(Model.Status))
+            </div>
+
+            @if (Model.BudgetMin.HasValue || Model.BudgetMax.HasValue)
+            {
+                <div class="tl-detail-row">
+                    <strong>Budget:</strong> ₱@(Model.BudgetMin?.ToString("N0") ?? "0") – ₱@(Model.BudgetMax?.ToString("N0") ?? "Open")
+                </div>
+            }
+
+            <div class="tl-white-box mt-1">
+                <strong>Description:</strong>
+                <p class="mb-0 mt-1">@Model.Description</p>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.CancelReason))
+            {
+                <div class="alert alert-secondary py-2 px-3 mb-0">
+                    <strong>Cancellation reason:</strong> @Model.CancelReason
+                </div>
+            }
+
+            <div class="d-flex flex-wrap gap-2 mt-2 align-items-center">
+                @if (Model.CanConfirmComplete)
+                {
+                    <form asp-controller="Customer" asp-action="ConfirmComplete" asp-route-id="@Model.Id" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="tl-btn tl-btn--accent">Completed</button>
+                    </form>
+                }
+                else if (Model.Status == JobStatus.Completed)
+                {
+                    <span class="tl-btn tl-btn--muted">Completed</span>
+                }
+
+                @if (Model.CanEdit)
+                {
+                    <button type="button" class="tl-btn tl-btn--light tl-btn--sm" data-toggle-target="#edit-request-box" aria-expanded="false">Edit Request</button>
+                }
+
+                @if (Model.CanCancel)
+                {
+                    <button type="button" class="tl-btn tl-btn--danger tl-btn--sm" data-toggle-target="#cancel-request-box" aria-expanded="false">Cancel Request</button>
+                }
+            </div>
+
+            @if (Model.HiredTradesmanUserId.HasValue)
+            {
+                <div class="tl-icon-actions">
+                    @if (!string.IsNullOrWhiteSpace(Model.HiredTradesmanPhone))
+                    {
+                        <a href="tel:@Model.HiredTradesmanPhone" class="tl-icon-circle" title="Call @Model.HiredTradesmanPhone" aria-label="Call tradesman">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.07 3h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L9.1 10.9a16 16 0 0 0 4 4l1.26-1.22a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        </a>
+                    }
+                    <form asp-controller="Messages" asp-action="StartConversation" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="targetUserId" value="@Model.HiredTradesmanUserId.Value" />
+                        <input type="hidden" name="jobRequestId" value="@Model.Id" />
+                        <button type="submit" class="tl-icon-circle" title="Open conversation" aria-label="Message tradesman">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+                        </button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model.CanEdit)
+    {
+        <div class="tl-subpanel" id="edit-request-box" hidden>
+            <h2 class="h5 mb-3">Edit Open Request</h2>
+            <form asp-controller="Customer" asp-action="EditRequest" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="tl-form-grid">
+                    <div class="tl-form-group">
+                        <label for="er-title">Title</label>
+                        <input id="er-title" name="title" class="tl-input" value="@Model.Title" required />
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="er-trade">Trade</label>
+                        <select id="er-trade" name="tradeId" class="tl-select">
+                            @foreach (var t in Model.Trades)
+                            {
+                                <option value="@t.Id" selected="@(t.Id == Model.TradeId)">@t.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="er-city">City</label>
+                        <select id="er-city" name="cityId" class="tl-select">
+                            @foreach (var c in Model.Cities)
+                            {
+                                <option value="@c.Id" selected="@(c.Id == Model.CityId)">@c.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="er-date">Preferred Date</label>
+                        <input id="er-date" type="date" name="preferredDate" class="tl-input" value="@Model.PreferredDate.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="er-bmin">Budget Min</label>
+                        <input id="er-bmin" type="number" name="budgetMin" class="tl-input" value="@Model.BudgetMin" />
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="er-bmax">Budget Max</label>
+                        <input id="er-bmax" type="number" name="budgetMax" class="tl-input" value="@Model.BudgetMax" />
+                    </div>
+                    <div class="tl-form-group tl-form-group--full">
+                        <label for="er-desc">Description</label>
+                        <textarea id="er-desc" name="description" rows="3" class="tl-textarea" required>@Model.Description</textarea>
+                    </div>
+                    <div class="tl-form-group tl-form-group--full">
+                        <label for="er-photos">Add Photos (up to 5 total)</label>
+                        <input id="er-photos" type="file" name="photos" class="tl-input" accept=".jpg,.jpeg,.png" multiple />
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="tl-btn tl-btn--primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    }
+
+    @if (Model.CanCancel)
+    {
+        <div class="tl-subpanel" id="cancel-request-box" hidden>
+            <h2 class="h5 mb-2">Cancel Request</h2>
+            <form asp-controller="Customer" asp-action="CancelRequest" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div class="tl-form-group">
+                    <label for="cr-reason">Reason @(Model.Status == JobStatus.Accepted ? "(Required)" : "(Optional)")</label>
+                    <textarea id="cr-reason" name="reason" rows="2" class="tl-textarea" required="@(Model.Status == JobStatus.Accepted)"></textarea>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="tl-btn tl-btn--danger">Confirm Cancellation</button>
+                </div>
+            </form>
+        </div>
+    }
+
+    @if (Model.Quotes.Count > 0)
+    {
+        <div class="tl-subpanel">
+            <h2 class="h5 mb-3">Agreed Quote Details</h2>
+            @foreach (var q in Model.Quotes)
+            {
+                <div class="p-3 border rounded-3 bg-light mb-2">
+                    <div class="d-flex justify-content-between">
+                        <strong>@(q.TradesmanProfile?.DisplayName ?? "Tradesman")</strong>
+                        <span class="tl-badge tl-badge--navy">₱@q.PriceMin.ToString("N0") @(q.PriceMax.HasValue ? $"– ₱{q.PriceMax.Value:N0}" : "")</span>
+                    </div>
+                    <p class="mb-1 mt-1">@q.ScopeOfWork</p>
+                    <small class="text-muted">Proposed Schedule: @q.ProposedDateTime.ToString("MMM dd, yyyy hh:mm tt") &bull; Status: @q.Status</small>
+                </div>
+            }
+        </div>
+    }
+
+    @if (Model.CanReview)
+    {
+        <div class="tl-subpanel">
+            <h2 class="h5 mb-3">Rate &amp; Review Tradesman</h2>
+            <form asp-controller="Customer" asp-action="LeaveReview" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <div class="tl-form-grid">
+                    <div class="tl-form-group">
+                        <label for="rv-rating">Rating (1 to 5)</label>
+                        <select id="rv-rating" name="rating" class="tl-select">
+                            <option value="5">5 Stars - Excellent</option>
+                            <option value="4">4 Stars - Very Good</option>
+                            <option value="3">3 Stars - Good</option>
+                            <option value="2">2 Stars - Fair</option>
+                            <option value="1">1 Star - Poor</option>
+                        </select>
+                    </div>
+                    <div class="tl-form-group tl-form-group--full">
+                        <label for="rv-comment">Review Comment</label>
+                        <textarea id="rv-comment" name="comment" rows="3" class="tl-textarea" required placeholder="Share your experience..."></textarea>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="tl-btn tl-btn--primary">Submit Review</button>
+                </div>
+            </form>
+        </div>
+    }
+    else if (Model.ExistingReview != null)
+    {
+        <div class="tl-subpanel">
+            <h2 class="h5 mb-2">Your Review</h2>
+            <p class="text-warning fw-bold mb-1">@(new string('★', Model.ExistingReview.Rating))@(new string('☆', 5 - Model.ExistingReview.Rating))</p>
+            <p class="mb-1">@Model.ExistingReview.Comment</p>
+            @if (!string.IsNullOrWhiteSpace(Model.ExistingReview.TradesmanReply))
+            {
+                <div class="p-2 rounded bg-light small mt-2">
+                    <strong>Tradesman Reply:</strong> @Model.ExistingReview.TradesmanReply
+                </div>
+            }
+        </div>
+    }
+</div>

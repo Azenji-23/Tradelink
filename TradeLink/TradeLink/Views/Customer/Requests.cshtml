@@ -1,0 +1,177 @@
+@model CustomerRequestsVm
+@{
+    ViewData["Title"] = "My Requests";
+}
+
+<div class="tl-workspace">
+    <aside class="tl-filter-rail tl-filter-rail--compact" aria-label="Request filters">
+        <button type="button" class="tl-filter-btn" data-filter-toggle aria-expanded="false" aria-controls="tl-filter-drawer" title="Filter Requests">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6" /><circle cx="9" cy="6" r="2" fill="currentColor" />
+                <line x1="4" y1="12" x2="20" y2="12" /><circle cx="15" cy="12" r="2" fill="currentColor" />
+                <line x1="4" y1="18" x2="20" y2="18" /><circle cx="11" cy="18" r="2" fill="currentColor" />
+            </svg>
+        </button>
+    </aside>
+
+    <aside class="tl-filter-drawer" id="tl-filter-drawer" hidden>
+        <div class="tl-filter-drawer-head">
+            <strong>Request Filters</strong>
+            <button type="button" class="tl-filter-btn" data-filter-toggle aria-label="Close filters">&times;</button>
+        </div>
+        <form asp-controller="Customer" asp-action="Requests" method="get">
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Date</p>
+                <label class="tl-filter-check">
+                    <input type="radio" name="sortDate" value="latest" checked="@(Model.SortDate == "latest")" />
+                    <span>Latest</span>
+                </label>
+                <label class="tl-filter-check">
+                    <input type="radio" name="sortDate" value="oldest" checked="@(Model.SortDate == "oldest")" />
+                    <span>Oldest</span>
+                </label>
+            </div>
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Status</p>
+                <label class="tl-filter-check">
+                    <input type="radio" name="status" value="all" checked="@(Model.StatusFilter == "all")" />
+                    <span>All</span>
+                </label>
+                <label class="tl-filter-check">
+                    <input type="radio" name="status" value="pending" checked="@(Model.StatusFilter == "pending")" />
+                    <span>Pending</span>
+                </label>
+                <label class="tl-filter-check">
+                    <input type="radio" name="status" value="completed" checked="@(Model.StatusFilter == "completed")" />
+                    <span>Completed</span>
+                </label>
+            </div>
+
+            <div class="tl-filter-actions">
+                <button type="submit" class="tl-btn tl-btn--accent tl-btn--sm">Apply</button>
+                <a asp-controller="Customer" asp-action="Requests" class="tl-btn tl-btn--light tl-btn--sm">Reset</a>
+            </div>
+        </form>
+    </aside>
+
+    <div class="tl-content-area">
+        <div class="tl-toolbar">
+            <h1 class="tl-page-heading">Your Job Requests</h1>
+            <button type="button" class="tl-btn tl-btn--primary" data-toggle-target="#create-job-panel" aria-expanded="false">
+                + Post a Job Request
+            </button>
+        </div>
+
+        <div class="tl-subpanel mb-4" id="create-job-panel" hidden>
+            <h2 class="h5 mb-3">Create New Job Request</h2>
+            <form asp-controller="Customer" asp-action="CreateRequest" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="tl-form-grid">
+                    <div class="tl-form-group">
+                        <label for="nr-title">Title</label>
+                        <input id="nr-title" name="Title" class="tl-input" required placeholder="e.g., Fix leaking bathroom faucet" />
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="nr-trade">Required Trade</label>
+                        <select id="nr-trade" name="TradeId" class="tl-select">
+                            @foreach (var t in Model.Trades)
+                            {
+                                <option value="@t.Id">@t.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="nr-city">Area / City</label>
+                        <select id="nr-city" name="CityId" class="tl-select">
+                            @foreach (var c in Model.Cities)
+                            {
+                                <option value="@c.Id">@c.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="nr-date">Preferred Date</label>
+                        <input id="nr-date" type="date" name="PreferredDate" class="tl-input" value="@Model.NewRequest.PreferredDate.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="nr-bmin">Budget Min (₱, optional)</label>
+                        <input id="nr-bmin" type="number" name="BudgetMin" class="tl-input" min="0" step="50" />
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="nr-bmax">Budget Max (₱, optional)</label>
+                        <input id="nr-bmax" type="number" name="BudgetMax" class="tl-input" min="0" step="50" />
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="nr-type">Request Visibility</label>
+                        <select id="nr-type" name="IsOpenRequest" class="tl-select">
+                            <option value="true" selected>Open Request (All matching tradesmen)</option>
+                            <option value="false">Direct Request (Specific tradesman)</option>
+                        </select>
+                    </div>
+                    <div class="tl-form-group">
+                        <label for="nr-direct">Direct Tradesman (if Direct)</label>
+                        <select id="nr-direct" name="DirectTradesmanProfileId" class="tl-select">
+                            <option value="">-- Choose tradesman --</option>
+                            @foreach (var tm in Model.TradesmenOptions)
+                            {
+                                <option value="@tm.ProfileId">@tm.DisplayName (@tm.MainTrade)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="tl-form-group tl-form-group--full">
+                        <label for="nr-desc">Description</label>
+                        <textarea id="nr-desc" name="Description" rows="3" class="tl-textarea" required></textarea>
+                    </div>
+                    <div class="tl-form-group tl-form-group--full">
+                        <label for="nr-photos">Job Photos (up to 5, JPG/PNG, max 5 MB each)</label>
+                        <input id="nr-photos" type="file" name="Photos" class="tl-input" accept=".jpg,.jpeg,.png" multiple />
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="tl-btn tl-btn--primary">Submit Request</button>
+                </div>
+            </form>
+        </div>
+
+        @if (Model.Requests.Count == 0)
+        {
+            <div class="tl-empty">
+                <p class="mb-0">No job requests found for this filter.</p>
+            </div>
+        }
+        else
+        {
+            <div class="tl-card-grid">
+                @foreach (var req in Model.Requests)
+                {
+                    var cardClass = req.IsPendingGroup ? "tl-feed-card tl-feed-card--white" : "tl-feed-card tl-feed-card--gray";
+                    <a asp-controller="Customer" asp-action="RequestDetails" asp-route-id="@req.Id" class="@cardClass">
+                        <div class="tl-card-thumb">
+                            @if (!string.IsNullOrWhiteSpace(req.ThumbnailPath))
+                            {
+                                <img src="@req.ThumbnailPath" alt="@req.Title" />
+                            }
+                            else
+                            {
+                                @await Html.PartialAsync("_PlaceholderImage")
+                            }
+                        </div>
+                        <div class="tl-card-meta">
+                            <h2 class="tl-card-title">@req.Title</h2>
+                            <div class="tl-card-line">Tradesman: @req.CounterpartName</div>
+                            <div class="tl-card-line">Skills: @req.TradeName</div>
+                            <div class="tl-card-line">Area: @req.CityName</div>
+                            <div class="tl-card-line">Date: @req.PreferredDate.ToString("MMM dd, yyyy")</div>
+                            <div class="tl-card-badges">
+                                <span class="tl-badge @(req.IsPendingGroup ? "tl-badge--amber" : "tl-badge--slate")">
+                                    @(req.Status == JobStatus.InProgress ? "In Progress" : req.Status.ToString())
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>
