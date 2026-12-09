@@ -421,28 +421,46 @@ public class CustomerController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateRequest(CreateJobRequestVm model)
+    public async Task<IActionResult> CreateRequest(CreateJobRequestVm model, bool returnToTradesman = false)
     {
         var uid = JobLifecycleHelper.GetUserId(User);
         if (uid == null) return Challenge();
 
+        IActionResult RedirectOnError() =>
+            returnToTradesman && model.DirectTradesmanProfileId.HasValue
+                ? RedirectToAction(nameof(Tradesman), new { id = model.DirectTradesmanProfileId.Value })
+                : RedirectToAction(nameof(Requests));
+
         if (string.IsNullOrWhiteSpace(model.Title) || string.IsNullOrWhiteSpace(model.Description))
         {
             TempData["Error"] = "Please enter a title and description for your request.";
-            return RedirectToAction(nameof(Requests));
+            return RedirectOnError();
+        }
+
+        if ((model.BudgetMin.HasValue && model.BudgetMin.Value < 0) ||
+            (model.BudgetMax.HasValue && model.BudgetMax.Value < 0))
+        {
+            TempData["Error"] = "Budget values cannot be negative.";
+            return RedirectOnError();
+        }
+
+        if (model.BudgetMin.HasValue && model.BudgetMax.HasValue && model.BudgetMin.Value > model.BudgetMax.Value)
+        {
+            TempData["Error"] = "Minimum budget can't be higher than maximum budget.";
+            return RedirectOnError();
         }
 
         if (!model.IsOpenRequest && !model.DirectTradesmanProfileId.HasValue)
         {
             TempData["Error"] = "Please select a tradesman for a direct request, or choose Open Request.";
-            return RedirectToAction(nameof(Requests));
+            return RedirectOnError();
         }
 
         if (!model.IsOpenRequest && model.DirectTradesmanProfileId.HasValue &&
             await _db.TradesmanProfiles.AnyAsync(p => p.Id == model.DirectTradesmanProfileId.Value && p.UserId == uid.Value))
         {
             TempData["Error"] = "You cannot send a direct job request to your own tradesman profile.";
-            return RedirectToAction(nameof(Requests));
+            return RedirectOnError();
         }
 
         var job = new JobRequest
@@ -605,6 +623,19 @@ public class CustomerController : Controller
         if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(description))
         {
             TempData["Error"] = "Title and description cannot be empty.";
+            return RedirectToAction(nameof(RequestDetails), new { id });
+        }
+
+        if ((budgetMin.HasValue && budgetMin.Value < 0) ||
+            (budgetMax.HasValue && budgetMax.Value < 0))
+        {
+            TempData["Error"] = "Budget values cannot be negative.";
+            return RedirectToAction(nameof(RequestDetails), new { id });
+        }
+
+        if (budgetMin.HasValue && budgetMax.HasValue && budgetMin.Value > budgetMax.Value)
+        {
+            TempData["Error"] = "Minimum budget can't be higher than maximum budget.";
             return RedirectToAction(nameof(RequestDetails), new { id });
         }
 
@@ -891,6 +922,14 @@ public class CustomerController : Controller
         if (user != null)
         {
             user.DeletedAt = DateTime.UtcNow;
+            user.Email = null;
+            user.MobileNumber = null;
+            user.ContactNumber = null;
+            var pendingOtps = await _db.OtpCodes.Where(o => o.UserId == user.Id).ToListAsync();
+            if (pendingOtps.Count > 0)
+            {
+                _db.OtpCodes.RemoveRange(pendingOtps);
+            }
             await _db.SaveChangesAsync();
         }
 

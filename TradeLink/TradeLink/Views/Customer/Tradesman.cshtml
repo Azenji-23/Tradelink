@@ -116,10 +116,12 @@
     {
         <div class="tl-subpanel" id="direct-request-panel" hidden>
             <h2 class="h5">Send Direct Job Request to @Model.DisplayName</h2>
-            <form asp-controller="Customer" asp-action="CreateRequest" method="post" enctype="multipart/form-data">
+            <form asp-controller="Customer" asp-action="CreateRequest" method="post" enctype="multipart/form-data"
+                  data-range-form data-range-error="Minimum budget can't be higher than maximum budget.">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="IsOpenRequest" value="false" />
                 <input type="hidden" name="DirectTradesmanProfileId" value="@Model.ProfileId" />
+                <input type="hidden" name="returnToTradesman" value="true" />
                 <div class="tl-form-grid">
                     <div class="tl-form-group">
                         <label for="dr-title">Job Title</label>
@@ -149,12 +151,13 @@
                     </div>
                     <div class="tl-form-group">
                         <label for="dr-bmin">Min Budget (₱)</label>
-                        <input id="dr-bmin" type="number" name="BudgetMin" class="tl-input" min="0" step="50" />
+                        <input id="dr-bmin" type="number" name="BudgetMin" class="tl-input" min="0" step="any" data-range-min />
                     </div>
                     <div class="tl-form-group">
                         <label for="dr-bmax">Max Budget (₱)</label>
-                        <input id="dr-bmax" type="number" name="BudgetMax" class="tl-input" min="0" step="50" />
+                        <input id="dr-bmax" type="number" name="BudgetMax" class="tl-input" min="0" step="any" data-range-max />
                     </div>
+                    <div class="tl-field-error" data-range-msg hidden></div>
                     <div class="tl-form-group tl-form-group--full">
                         <label for="dr-desc">Work Description</label>
                         <textarea id="dr-desc" name="Description" rows="3" class="tl-textarea" required></textarea>

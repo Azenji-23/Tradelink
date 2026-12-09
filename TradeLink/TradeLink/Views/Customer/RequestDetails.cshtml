@@ -119,7 +119,8 @@
     {
         <div class="tl-subpanel" id="edit-request-box" hidden>
             <h2 class="h5 mb-3">Edit Open Request</h2>
-            <form asp-controller="Customer" asp-action="EditRequest" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+            <form asp-controller="Customer" asp-action="EditRequest" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data"
+                  data-range-form data-range-error="Minimum budget can't be higher than maximum budget.">
                 @Html.AntiForgeryToken()
                 <div class="tl-form-grid">
                     <div class="tl-form-group">
@@ -150,12 +151,13 @@
                     </div>
                     <div class="tl-form-group">
                         <label for="er-bmin">Budget Min</label>
-                        <input id="er-bmin" type="number" name="budgetMin" class="tl-input" value="@Model.BudgetMin" />
+                        <input id="er-bmin" type="number" name="budgetMin" class="tl-input" value="@Model.BudgetMin" min="0" step="any" data-range-min />
                     </div>
                     <div class="tl-form-group">
                         <label for="er-bmax">Budget Max</label>
-                        <input id="er-bmax" type="number" name="budgetMax" class="tl-input" value="@Model.BudgetMax" />
+                        <input id="er-bmax" type="number" name="budgetMax" class="tl-input" value="@Model.BudgetMax" min="0" step="any" data-range-max />
                     </div>
+                    <div class="tl-field-error" data-range-msg hidden></div>
                     <div class="tl-form-group tl-form-group--full">
                         <label for="er-desc">Description</label>
                         <textarea id="er-desc" name="description" rows="3" class="tl-textarea" required>@Model.Description</textarea>

@@ -65,7 +65,8 @@
 
         <div class="tl-subpanel mb-4" id="create-job-panel" hidden>
             <h2 class="h5 mb-3">Create New Job Request</h2>
-            <form asp-controller="Customer" asp-action="CreateRequest" method="post" enctype="multipart/form-data">
+            <form asp-controller="Customer" asp-action="CreateRequest" method="post" enctype="multipart/form-data"
+                  data-range-form data-range-error="Minimum budget can't be higher than maximum budget.">
                 @Html.AntiForgeryToken()
                 <div class="tl-form-grid">
                     <div class="tl-form-group">
@@ -96,12 +97,13 @@
                     </div>
                     <div class="tl-form-group">
                         <label for="nr-bmin">Budget Min (₱, optional)</label>
-                        <input id="nr-bmin" type="number" name="BudgetMin" class="tl-input" min="0" step="50" />
+                        <input id="nr-bmin" type="number" name="BudgetMin" class="tl-input" min="0" step="any" data-range-min />
                     </div>
                     <div class="tl-form-group">
                         <label for="nr-bmax">Budget Max (₱, optional)</label>
-                        <input id="nr-bmax" type="number" name="BudgetMax" class="tl-input" min="0" step="50" />
+                        <input id="nr-bmax" type="number" name="BudgetMax" class="tl-input" min="0" step="any" data-range-max />
                     </div>
+                    <div class="tl-field-error" data-range-msg hidden></div>
                     <div class="tl-form-group">
                         <label for="nr-type">Request Visibility</label>
                         <select id="nr-type" name="IsOpenRequest" class="tl-select">
