@@ -1,0 +1,147 @@
+@model TradesmanHomeVm
+@{
+    ViewData["Title"] = "Tradesman Dashboard";
+}
+
+<div class="tl-workspace">
+    <aside class="tl-filter-rail" aria-label="Lead filters">
+        <button type="button" class="tl-filter-btn" data-filter-toggle aria-expanded="false" aria-controls="tl-filter-drawer" title="Filter Customer Requests">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6" /><circle cx="9" cy="6" r="2" fill="currentColor" />
+                <line x1="4" y1="12" x2="20" y2="12" /><circle cx="15" cy="12" r="2" fill="currentColor" />
+                <line x1="4" y1="18" x2="20" y2="18" /><circle cx="11" cy="18" r="2" fill="currentColor" />
+            </svg>
+        </button>
+    </aside>
+
+    <aside class="tl-filter-drawer" id="tl-filter-drawer" hidden>
+        <div class="tl-filter-drawer-head">
+            <strong>Lead Filters</strong>
+            <button type="button" class="tl-filter-btn" data-filter-toggle aria-label="Close filters">&times;</button>
+        </div>
+
+        <form asp-controller="Tradesman" asp-action="Index" method="get">
+            @if (!string.IsNullOrWhiteSpace(Model.Query))
+            {
+                <input type="hidden" name="query" value="@Model.Query" />
+            }
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">City</p>
+                <div class="tl-city-scroll">
+                    @foreach (var city in Model.Cities)
+                    {
+                        <label class="tl-filter-check">
+                            <input type="checkbox" name="selectedCityIds" value="@city.Id" checked="@Model.SelectedCityIds.Contains(city.Id)" />
+                            <span>@city.Name</span>
+                        </label>
+                    }
+                </div>
+            </div>
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Trade</p>
+                @foreach (var trade in Model.Trades)
+                {
+                    <label class="tl-filter-check">
+                        <input type="checkbox" name="selectedTradeIds" value="@trade.Id" checked="@Model.SelectedTradeIds.Contains(trade.Id)" />
+                        <span>@trade.Name</span>
+                    </label>
+                }
+            </div>
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Price Range</p>
+                <div class="tl-price-row">
+                    <span>MIN:</span>
+                    <input type="number" name="minPrice" value="@Model.MinPrice" min="0" step="50" placeholder="₱" />
+                </div>
+                <div class="tl-price-row">
+                    <span>MAX:</span>
+                    <input type="number" name="maxPrice" value="@Model.MaxPrice" min="0" step="50" placeholder="₱" />
+                </div>
+            </div>
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Date</p>
+                <label class="tl-filter-check">
+                    <input type="radio" name="sortDate" value="latest" checked="@(Model.SortDate == "latest")" />
+                    <span>Latest</span>
+                </label>
+                <label class="tl-filter-check">
+                    <input type="radio" name="sortDate" value="oldest" checked="@(Model.SortDate == "oldest")" />
+                    <span>Oldest</span>
+                </label>
+            </div>
+
+            <div class="tl-filter-actions">
+                <button type="submit" class="tl-btn tl-btn--accent tl-btn--sm">Apply</button>
+                <a asp-controller="Tradesman" asp-action="Index" class="tl-btn tl-btn--light tl-btn--sm">Reset</a>
+            </div>
+        </form>
+    </aside>
+
+    <div class="tl-content-area">
+        <div class="tl-toolbar">
+            <div>
+                <h1 class="tl-page-heading">Matching Customer Requests</h1>
+                @if (!string.IsNullOrWhiteSpace(Model.Query))
+                {
+                    <small class="text-muted">Filtered by "<strong>@Model.Query</strong>"</small>
+                }
+            </div>
+
+            <div class="tl-summary-strip">
+                <span class="tl-stat-chip">Open Leads: <strong>@Model.MatchingLeadsCount</strong></span>
+                <span class="tl-stat-chip">Active Jobs: <strong>@Model.ActiveJobsCount</strong></span>
+                <span class="tl-stat-chip">Completed: <strong>@Model.CompletedJobsCount</strong></span>
+                <span class="tl-stat-chip">Rating: <strong>@(Model.ReviewCount > 0 ? $"★ {Model.AverageRating:0.0} ({Model.ReviewCount})" : "New")</strong></span>
+                <span class="tl-stat-chip">Unread: <strong>@Model.UnreadMessagesCount</strong></span>
+                <a asp-controller="Tradesman" asp-action="Profile" class="tl-btn tl-btn--primary tl-btn--sm">Manage Services</a>
+            </div>
+        </div>
+
+        @if (Model.OpenLeads.Count == 0)
+        {
+            <div class="tl-empty">
+                <p class="mb-2"><strong>No open customer requests match your trade/service areas right now.</strong></p>
+                <a asp-controller="Tradesman" asp-action="Index" class="tl-btn tl-btn--light tl-btn--sm">Reset Filters</a>
+                <a asp-controller="Tradesman" asp-action="Profile" class="tl-btn tl-btn--primary tl-btn--sm">Update Service Areas</a>
+            </div>
+        }
+        else
+        {
+            <div class="tl-card-grid">
+                @foreach (var lead in Model.OpenLeads)
+                {
+                    <a asp-controller="Tradesman" asp-action="LeadDetails" asp-route-id="@lead.Id" class="tl-feed-card">
+                        <div class="tl-card-thumb">
+                            @if (!string.IsNullOrWhiteSpace(lead.ThumbnailPath))
+                            {
+                                <img src="@lead.ThumbnailPath" alt="@lead.Title" />
+                            }
+                            else
+                            {
+                                @await Html.PartialAsync("_PlaceholderImage")
+                            }
+                        </div>
+                        <div class="tl-card-meta">
+                            <h2 class="tl-card-title">@lead.Title</h2>
+                            <div class="tl-card-line">Name: @lead.CounterpartName</div>
+                            <div class="tl-card-line">Trade: @lead.TradeName</div>
+                            <div class="tl-card-line">Area: @lead.CityName</div>
+                            <div class="tl-card-line">Date: @lead.PreferredDate.ToString("MMM dd, yyyy")</div>
+                            <div class="tl-card-badges">
+                                <span class="tl-badge tl-badge--light">@(lead.IsOpenRequest ? "Open Lead" : "Direct Invite")</span>
+                                @if (lead.BudgetMin.HasValue || lead.BudgetMax.HasValue)
+                                {
+                                    <span class="tl-badge tl-badge--light">₱@(lead.BudgetMin?.ToString("N0") ?? "0")–₱@(lead.BudgetMax?.ToString("N0") ?? "Open")</span>
+                                }
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

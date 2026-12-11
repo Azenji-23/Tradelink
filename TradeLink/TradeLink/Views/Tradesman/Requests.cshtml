@@ -1,0 +1,105 @@
+@model TradesmanRequestsVm
+@{
+    ViewData["Title"] = "Assigned Jobs";
+}
+
+<div class="tl-workspace">
+    <aside class="tl-filter-rail tl-filter-rail--compact" aria-label="Job filters">
+        <button type="button" class="tl-filter-btn" data-filter-toggle aria-expanded="false" aria-controls="tl-filter-drawer" title="Filter Jobs">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="4" y1="6" x2="20" y2="6" /><circle cx="9" cy="6" r="2" fill="currentColor" />
+                <line x1="4" y1="12" x2="20" y2="12" /><circle cx="15" cy="12" r="2" fill="currentColor" />
+                <line x1="4" y1="18" x2="20" y2="18" /><circle cx="11" cy="18" r="2" fill="currentColor" />
+            </svg>
+        </button>
+    </aside>
+
+    <aside class="tl-filter-drawer" id="tl-filter-drawer" hidden>
+        <div class="tl-filter-drawer-head">
+            <strong>Job Filters</strong>
+            <button type="button" class="tl-filter-btn" data-filter-toggle aria-label="Close filters">&times;</button>
+        </div>
+        <form asp-controller="Tradesman" asp-action="Requests" method="get">
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Date</p>
+                <label class="tl-filter-check">
+                    <input type="radio" name="sortDate" value="latest" checked="@(Model.SortDate == "latest")" />
+                    <span>Latest</span>
+                </label>
+                <label class="tl-filter-check">
+                    <input type="radio" name="sortDate" value="oldest" checked="@(Model.SortDate == "oldest")" />
+                    <span>Oldest</span>
+                </label>
+            </div>
+
+            <div class="tl-filter-group">
+                <p class="tl-filter-heading">Status</p>
+                <label class="tl-filter-check">
+                    <input type="radio" name="status" value="all" checked="@(Model.StatusFilter == "all")" />
+                    <span>All</span>
+                </label>
+                <label class="tl-filter-check">
+                    <input type="radio" name="status" value="pending" checked="@(Model.StatusFilter == "pending")" />
+                    <span>Pending</span>
+                </label>
+                <label class="tl-filter-check">
+                    <input type="radio" name="status" value="completed" checked="@(Model.StatusFilter == "completed")" />
+                    <span>Completed</span>
+                </label>
+            </div>
+
+            <div class="tl-filter-actions">
+                <button type="submit" class="tl-btn tl-btn--accent tl-btn--sm">Apply</button>
+                <a asp-controller="Tradesman" asp-action="Requests" class="tl-btn tl-btn--light tl-btn--sm">Reset</a>
+            </div>
+        </form>
+    </aside>
+
+    <div class="tl-content-area">
+        <div class="tl-toolbar">
+            <h1 class="tl-page-heading">Your Work &amp; Requests</h1>
+            <a asp-controller="Tradesman" asp-action="Index" class="tl-btn tl-btn--primary tl-btn--sm">Find Open Leads</a>
+        </div>
+
+        @if (Model.Jobs.Count == 0)
+        {
+            <div class="tl-empty">
+                <p class="mb-2">No assigned or direct job requests match this filter.</p>
+                <a asp-controller="Tradesman" asp-action="Index" class="tl-btn tl-btn--primary tl-btn--sm">Browse Open Customer Requests</a>
+            </div>
+        }
+        else
+        {
+            <div class="tl-card-grid">
+                @foreach (var job in Model.Jobs)
+                {
+                    var cardClass = job.IsPendingGroup ? "tl-feed-card tl-feed-card--white" : "tl-feed-card tl-feed-card--gray";
+                    <a asp-controller="Tradesman" asp-action="JobDetails" asp-route-id="@job.Id" class="@cardClass">
+                        <div class="tl-card-thumb">
+                            @if (!string.IsNullOrWhiteSpace(job.ThumbnailPath))
+                            {
+                                <img src="@job.ThumbnailPath" alt="@job.Title" />
+                            }
+                            else
+                            {
+                                @await Html.PartialAsync("_PlaceholderImage")
+                            }
+                        </div>
+                        <div class="tl-card-meta">
+                            <h2 class="tl-card-title">@job.Title</h2>
+                            <div class="tl-card-line">Customer: @job.CounterpartName</div>
+                            <div class="tl-card-line">Trade: @job.TradeName</div>
+                            <div class="tl-card-line">Area: @job.CityName</div>
+                            <div class="tl-card-line">Date: @job.PreferredDate.ToString("MMM dd, yyyy")</div>
+                            <div class="tl-card-badges">
+                                <span class="tl-badge @(job.IsPendingGroup ? "tl-badge--amber" : "tl-badge--slate")">
+                                    @(job.Status == JobStatus.InProgress ? "In Progress" : job.Status.ToString())
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>
