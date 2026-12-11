@@ -91,9 +91,12 @@ public class TradesmanController : Controller
                         && j.Customer.DeletedAt == null)
             .ToListAsync();
 
-        // Filter to direct invites to this tradesman OR open requests matching their trade/area (or explicit user filters)
+        // Filter to direct invites to this tradesman OR open requests matching their trade/area (excluding declined leads)
         var leads = openRequests.Where(j =>
         {
+            var hasDeclined = j.Recipients.Any(r => r.TradesmanProfileId == profile.Id && r.Response == RecipientResponse.Declined);
+            if (hasDeclined) return false;
+
             var isDirectRecipient = j.Recipients.Any(r => r.TradesmanProfileId == profile.Id && r.Response != RecipientResponse.Declined);
             if (!j.IsOpenRequest && !isDirectRecipient) return false;
 
@@ -289,6 +292,12 @@ public class TradesmanController : Controller
             return RedirectToAction(nameof(LeadDetails), new { id });
         }
 
+        if (quote.PriceMax.HasValue && quote.PriceMax.Value < quote.PriceMin)
+        {
+            TempData["Error"] = "Maximum price can't be lower than minimum price.";
+            return RedirectToAction(nameof(LeadDetails), new { id });
+        }
+
         foreach (var existingQuote in req.Quotes.Where(q => q.Status == QuoteStatus.Pending))
         {
             existingQuote.Status = QuoteStatus.Rejected;
@@ -365,6 +374,19 @@ public class TradesmanController : Controller
             .FirstOrDefaultAsync(j => j.Id == id);
         if (req == null) return NotFound();
 
+        if (req.CustomerId == uid.Value) return Forbid();
+
+        if (req.Status != JobStatus.Open)
+        {
+            TempData["Error"] = "This request is no longer open.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (!req.IsOpenRequest && !req.Recipients.Any(r => r.TradesmanProfileId == profile.Id))
+        {
+            return Forbid();
+        }
+
         var recipient = req.Recipients.FirstOrDefault(r => r.TradesmanProfileId == profile.Id);
         if (recipient == null)
         {
@@ -417,7 +439,7 @@ public class TradesmanController : Controller
             .Include(j => j.Quotes)
             .Include(j => j.Recipients)
             .Where(j => j.Quotes.Any(q => q.TradesmanProfileId == profile.Id && q.Status == QuoteStatus.Accepted)
-                        || j.Recipients.Any(r => r.TradesmanProfileId == profile.Id))
+                        || (!j.IsOpenRequest && j.Recipients.Any(r => r.TradesmanProfileId == profile.Id)))
             .ToListAsync();
 
         var cards = items.Select(j => new JobCardVm
@@ -482,9 +504,10 @@ public class TradesmanController : Controller
         if (req == null) return NotFound();
 
         var acceptedQuote = req.Quotes.FirstOrDefault(q => q.TradesmanProfileId == profile.Id && q.Status == QuoteStatus.Accepted);
-        var isRecipient = req.Recipients.Any(r => r.TradesmanProfileId == profile.Id);
+        var recipient = req.Recipients.FirstOrDefault(r => r.TradesmanProfileId == profile.Id);
+        var isDirectRecipient = !req.IsOpenRequest && recipient != null;
 
-        if (acceptedQuote == null && !isRecipient)
+        if (acceptedQuote == null && !isDirectRecipient)
         {
             return Forbid();
         }
@@ -514,7 +537,7 @@ public class TradesmanController : Controller
             Photos = req.Photos,
             AcceptedQuote = acceptedQuote,
             Review = review,
-            CanAcceptDirect = req.Status == JobStatus.Open && isRecipient,
+            CanAcceptDirect = req.Status == JobStatus.Open && isDirectRecipient && recipient!.Response == RecipientResponse.Pending,
             CanStartWork = req.Status == JobStatus.Accepted && acceptedQuote != null,
             CanMarkCompleted = req.Status == JobStatus.InProgress && req.MarkedDoneAt == null && acceptedQuote != null,
             AwaitingCustomerConfirm = req.Status == JobStatus.InProgress && req.MarkedDoneAt != null,
@@ -923,6 +946,14 @@ public class TradesmanController : Controller
         if (user != null)
         {
             user.DeletedAt = DateTime.UtcNow;
+            user.Email = null;
+            user.MobileNumber = null;
+            user.ContactNumber = null;
+            var pendingOtps = await _db.OtpCodes.Where(o => o.UserId == user.Id).ToListAsync();
+            if (pendingOtps.Count > 0)
+            {
+                _db.OtpCodes.RemoveRange(pendingOtps);
+            }
             await _db.SaveChangesAsync();
         }
 

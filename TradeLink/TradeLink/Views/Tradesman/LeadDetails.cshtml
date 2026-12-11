@@ -89,17 +89,19 @@
     {
         <div class="tl-subpanel" id="accept-quote-panel">
             <h2 class="h5 mb-3">Accept Job &amp; Submit Terms</h2>
-            <form asp-controller="Tradesman" asp-action="AcceptRequest" asp-route-id="@Model.Id" method="post">
+            <form asp-controller="Tradesman" asp-action="AcceptRequest" asp-route-id="@Model.Id" method="post"
+                  data-range-form data-range-error="Maximum price can't be lower than minimum price.">
                 @Html.AntiForgeryToken()
                 <div class="tl-form-grid">
                     <div class="tl-form-group">
                         <label for="aq-pmin">Price / Min Price (₱)</label>
-                        <input id="aq-pmin" type="number" name="PriceMin" class="tl-input" value="@Model.QuoteForm.PriceMin" min="1" step="50" required />
+                        <input id="aq-pmin" type="number" name="PriceMin" class="tl-input" value="@Model.QuoteForm.PriceMin" min="1" step="any" required data-range-min />
                     </div>
                     <div class="tl-form-group">
                         <label for="aq-pmax">Max Price (₱, optional for fixed)</label>
-                        <input id="aq-pmax" type="number" name="PriceMax" class="tl-input" value="@Model.QuoteForm.PriceMax" min="0" step="50" />
+                        <input id="aq-pmax" type="number" name="PriceMax" class="tl-input" value="@Model.QuoteForm.PriceMax" min="0" step="any" data-range-max />
                     </div>
+                    <div class="tl-field-error" data-range-msg hidden></div>
                     <div class="tl-form-group">
                         <label for="aq-dt">Proposed Date &amp; Time</label>
                         <input id="aq-dt" type="datetime-local" name="ProposedDateTime" class="tl-input" value="@Model.QuoteForm.ProposedDateTime.ToString("yyyy-MM-ddTHH:mm")" required />
