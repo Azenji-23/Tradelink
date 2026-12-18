@@ -18,24 +18,6 @@ TradeLink is an ASP.NET Core MVC (.NET 10) marketplace platform connecting custo
 - **Direct Messaging:** Per-conversation inbox (`MessagesController`) with attachment support.
 - **Trust & Compliance:** Audit logging, user reports, and Philippine Republic Act No. 10173 (Data Privacy Act of 2012) notice and Terms of Service (`Home/Privacy`).
 
-## Getting Started
-
-1. **Prerequisites:** Install the [.NET 10 SDK](https://dotnet.microsoft.com/download) (or newer compatible SDK).
-2. **Configure SMTP (Optional for email OTP delivery):**
-   ```powershell
-   cd TradeLink/TradeLink
-   dotnet user-secrets set "Smtp:Host" "smtp.example.com"
-   dotnet user-secrets set "Smtp:Port" "587"
-   dotnet user-secrets set "Smtp:Username" "your-user"
-   dotnet user-secrets set "Smtp:Password" "your-app-password"
-   dotnet user-secrets set "Smtp:FromEmail" "no-reply@example.com"
-   ```
-3. **Run the application:**
-   ```powershell
-   dotnet run --project TradeLink/TradeLink/TradeLink.csproj
-   ```
-   `DbInitializer` applies pending EF Core SQLite migrations and seeds initial lookup/demo data on startup.
-
 ## Project Documentation
 
 - [Sprint Schedule & Backlog](docs/SPRINT_SCHEDULE.md)
