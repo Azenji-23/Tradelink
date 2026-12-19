@@ -1,4 +1,4 @@
-# TradeLink (Project Hail Mary)
+# TradeLink 
 
 TradeLink is an ASP.NET Core MVC (.NET 10) marketplace platform connecting customers with verified local tradesmen. It supports dual-role accounts (Customer and Tradesman), OTP-verified authentication, job request dispatching, quote comparison, direct messaging, and R.A. 10173 Data Privacy compliance.
 
