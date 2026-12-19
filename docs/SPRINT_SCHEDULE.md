@@ -1,4 +1,4 @@
-# TradeLink (Project Hail Mary) — 4-Sprint Agile Schedule & Backlog
+# TradeLink  — 4-Sprint Agile Schedule & Backlog
 
 **Project Window:** November 27 – December 14, 2026 (18 days across 4 Sprints)  
 **Repository:** `Azenji-23/Project_Hail_Mary`  
