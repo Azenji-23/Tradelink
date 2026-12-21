@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="TradeLink.Tests/TradeLink.Tests.csproj" />
   <Project Path="TradeLink/TradeLink.csproj" />
 </Solution>
